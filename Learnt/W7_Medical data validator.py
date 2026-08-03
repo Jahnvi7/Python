@@ -1,3 +1,5 @@
+import re
+
 medical_records = [
     {
         'patient_id': 'P1001',
@@ -36,9 +38,19 @@ medical_records = [
 def find_invalid_records(
     patient_id, age, gender, diagnosis, medications, last_visit_id
 ):
-    constraints = {}
-    return constraints
-    
+    constraints = {
+        'patient_id': isinstance(patient_id, str)
+        and re.fullmatch('p\d+', patient_id, re.IGNORECASE),
+        'age': isinstance(age, int) and age >= 18,
+        'gender': isinstance(gender, str) and gender.lower() in ('male', 'female'),
+        'diagnosis': isinstance(diagnosis, str) or diagnosis is None,
+        'medications': isinstance(medications, list)
+        and all([isinstance(i, str) for i in medications]),
+        'last_visit_id': isinstance(last_visit_id, str)
+        and re.fullmatch('v\d+', last_visit_id, re.IGNORECASE)
+    }
+    return [key for key, value in constraints.items()]
+
 def validate(data):
     is_sequence = isinstance(data, (list, tuple))
 
